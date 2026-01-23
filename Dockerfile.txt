@@ -1,0 +1,31 @@
+# Utiliser PHP 8.2 avec FPM
+FROM php:8.2-fpm
+
+# Installer les dépendances système nécessaires pour Laravel
+RUN apt-get update && apt-get install -y \
+    git zip unzip libzip-dev libonig-dev libpng-dev libxml2-dev curl \
+    && docker-php-ext-install pdo pdo_mysql mbstring zip bcmath gd xml
+
+# Installer Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+# Définir le répertoire de travail
+WORKDIR /var/www/html
+
+# Copier tout le projet dans le conteneur
+COPY . .
+
+# Installer les dépendances PHP de Laravel
+RUN composer install --no-dev --optimize-autoloader
+
+# Générer la clé de l'application (Laravel)
+RUN php artisan key:generate
+
+# Mettre en cache la configuration
+RUN php artisan config:cache
+
+# Exposer le port que Render utilisera
+EXPOSE 8000
+
+# Lancer Laravel
+CMD php artisan serve --host 0.0.0.0 --port 8000
