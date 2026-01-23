@@ -271,7 +271,7 @@
                     <div class="company-logo">
                       <i class="bi bi-buildings"></i>
                     </div>
-                    <div class="period-badge">Current</div>
+                   
                   </div>
                   <div class="card-body">
                     <h3>Développeuse Frontend</h3>
@@ -279,11 +279,7 @@
                     <span class="duration">2024 - Present</span>
                     <p class="description">Participation à la conception de la plate-forme Orienty.bj</p>
                     <p class="description">Lauréate – Hackathon Celtis (Travail en équipe)</p>
-                    <div class="skills-tags">
-                      <span class="skill-tag">Leadership</span>
-                      <span class="skill-tag">Strategy</span>
-                      <span class="skill-tag">Innovation</span>
-                    </div>
+                   
                   </div>
                 </div>
 
@@ -542,8 +538,8 @@
           </div>
 
           <div class="col-lg-8" style="background-color: rgba(0, 0, 0, 0.29); padding: 30px; border-radius: 10px;">
-    <form action="{{ route('contact.send') }}" method="POST">
-        @csrf
+    <form action="" method="POST">
+       
         <div class="row gy-4">
 
             <div class="col-md-6">
@@ -563,9 +559,9 @@
             </div>
 
             <div class="col-md-12 text-center">
-                @if(session('success'))
-                    <div class="sent-message">{{ session('success') }}</div>
-                @endif
+             
+                    <div class="sent-message"></div>
+             
 
                 <button type="submit" class="btn btn-primary">Envoyer le message</button>
             </div>
