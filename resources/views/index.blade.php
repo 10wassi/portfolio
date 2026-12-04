@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link href="{{ asset('assets/vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
-  <link href="{{ asset('assets/css/portfolio.css') }}?v=4" rel="stylesheet">
+  <link href="{{ asset('assets/css/portfolio.css') }}?v=7" rel="stylesheet">
 
   <script>
     // Reveal animations are prepared only when JS runs; if the scripts fail to load, show everything.
@@ -132,7 +132,7 @@
       </div>
 
       <div class="hero__meta">
-        <span class="mono"><i class="bi bi-clock"></i> <span id="localTime">--:--</span> · Parakou</span>
+        <span class="mono"><i class="bi bi-clock"></i> <span id="localTime">--:--</span> · {{ $p['city'] ?? 'Cotonou' }}</span>
         <a href="#about" class="scroll-hint" aria-label="Défiler"><span class="mono">Scroll</span><span class="scroll-hint__line"></span></a>
         <span class="mono">© {{ date('Y') }}</span>
       </div>
@@ -208,31 +208,49 @@
 
       <div class="projects" id="projects">
         @foreach($projects as $pr)
-          <article class="project" data-cat="{{ \Illuminate\Support\Str::slug($pr['category'] ?? '') }}" data-project="{{ $pr['index'] }}" style="--c: {{ $pr['color'] }}" data-cursor="Ouvrir" tabindex="0" role="button" aria-label="Voir le projet {{ $pr['title'] }}">
-            <div class="project__media">
-              @if($pr['image'])
-                <img src="{{ $pr['image'] }}" alt="{{ $pr['title'] }}" loading="lazy">
-              @else
-                <div class="project__cover" aria-hidden="true">
-                  <span class="project__cover-title">{{ $pr['title'] }}</span>
-                  <span class="project__cover-grid"></span>
-                  <span class="project__cover-orb"></span>
-                </div>
-              @endif
-            </div>
-            <div class="project__info">
-              <span class="project__num mono">{{ $pad($pr['index'] + 1) }}</span>
-              <div class="project__text">
-                <h3 class="project__title">{{ $pr['title'] }}</h3>
-                <p class="project__summary">{{ $pr['summary'] ?? '' }}</p>
+          @php $host = !empty($pr['url']) ? preg_replace('#^www\.#', '', parse_url($pr['url'], PHP_URL_HOST)) : null; @endphp
+          <article class="project" data-cat="{{ \Illuminate\Support\Str::slug($pr['category'] ?? '') }}" data-project="{{ $pr['index'] }}" style="--c: {{ $pr['color'] }}" data-cursor="Ouvrir">
+            <div class="browser">
+              <div class="browser__bar">
+                <span class="browser__dots"><i></i><i></i><i></i></span>
+                <span class="browser__url"><i class="bi {{ $host ? 'bi-lock-fill' : 'bi-code-slash' }}"></i>{{ $host ?? \Illuminate\Support\Str::slug($pr['title']) . '.local' }}</span>
               </div>
+              <div class="browser__screen">
+                @if($pr['image'])
+                  <img src="{{ $pr['image'] }}" alt="Aperçu du site {{ $pr['title'] }}" loading="lazy">
+                @else
+                  <div class="project__cover" aria-hidden="true">
+                    <span class="project__cover-title">{{ $pr['title'] }}</span>
+                    <span class="project__cover-grid"></span>
+                    <span class="project__cover-orb"></span>
+                  </div>
+                @endif
+              </div>
+            </div>
+            <div class="project__body">
               <div class="project__meta mono">
+                <span class="project__num">{{ $pad($pr['index'] + 1) }}</span>
                 <span>{{ $pr['category'] ?? '' }}</span>
                 <span>{{ $pr['year'] ?? '' }}</span>
+                @if($host)<span class="project__live"><i></i>En ligne</span>@endif
               </div>
+              <div class="project__head">
+                {{-- the button's ::after covers the whole card, so the full card opens the details --}}
+                <h3 class="project__title"><button type="button" class="project__open">{{ $pr['title'] }}</button></h3>
+                @if($host)
+                  <a href="{{ $pr['url'] }}" class="project__visit" target="_blank" rel="noopener" aria-label="Visiter le site {{ $pr['title'] }}" data-cursor="Visiter"><i class="bi bi-arrow-up-right"></i></a>
+                @endif
+              </div>
+              <p class="project__summary">{{ $pr['summary'] ?? '' }}</p>
+              @if(!empty($pr['stack']))
+                <div class="project__stack">@foreach(array_slice($pr['stack'], 0, 4) as $t)<span>{{ $t }}</span>@endforeach</div>
+              @endif
             </div>
           </article>
         @endforeach
+      </div>
+      <div class="projects__more">
+        <button type="button" class="btn btn--ghost" id="moreProjects" hidden data-magnetic><span>Voir plus de projets</span><i class="bi bi-plus-lg"></i></button>
       </div>
     </section>
 
@@ -399,6 +417,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-  <script type="module" src="{{ asset('assets/js/portfolio.js') }}?v=4"></script>
+  <script type="module" src="{{ asset('assets/js/portfolio.js') }}?v=7"></script>
 </body>
 </html>

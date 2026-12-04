@@ -441,9 +441,10 @@ function initScroll() {
     });
   });
 
-  // project image parallax
-  $$('.project__media img').forEach((img) => {
-    gsap.fromTo(img, { yPercent: -10 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: img.parentElement, scrub: true } });
+  // project cards entrance
+  ScrollTrigger.batch('.project', {
+    start: 'top 92%', once: true,
+    onEnter: (els) => gsap.from(els, { y: 50, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08, clearProps: 'transform,opacity' }),
   });
 
   // hero parallax out
@@ -598,17 +599,39 @@ if (!isTouch) {
 /* ------------------------------------------------------------------ */
 /* Project filters                                                     */
 /* ------------------------------------------------------------------ */
+const PAGE = 6; // projects shown before "Voir plus de projets"
+let filter = '*', expanded = false;
+const moreBtn = $('#moreProjects');
+function layoutProjects() {
+  const cards = $$('.project');
+  const match = cards.filter((c) => filter === '*' || c.dataset.cat === filter);
+  cards.forEach((c) => c.classList.toggle('is-hidden', !match.includes(c)));
+  // only the "Tous" view is paginated; a category shows all of its projects
+  const limit = filter === '*' && !expanded ? PAGE : Infinity;
+  match.forEach((c, i) => c.classList.toggle('is-collapsed', i >= limit));
+  if (moreBtn) moreBtn.hidden = !(filter === '*' && !expanded && match.length > PAGE);
+  return match.filter((c) => !c.classList.contains('is-collapsed'));
+}
+layoutProjects();
+
+moreBtn?.addEventListener('click', () => {
+  const before = $$('.project:not(.is-hidden):not(.is-collapsed)');
+  expanded = true;
+  const added = layoutProjects().filter((c) => !before.includes(c));
+  gsap.fromTo(added, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.06, clearProps: 'transform,opacity' });
+  ScrollTrigger.refresh();
+});
+
 $$('.filter').forEach((btn) =>
   btn.addEventListener('click', () => {
     $$('.filter').forEach((b) => b.classList.toggle('is-active', b === btn));
-    const f = btn.dataset.filter;
-    const cards = $$('.project');
-    gsap.to(cards, {
-      opacity: 0, y: 30, duration: 0.35, ease: 'power2.in', stagger: 0.03,
+    filter = btn.dataset.filter;
+    const visible = $$('.project:not(.is-hidden):not(.is-collapsed)');
+    gsap.to(visible, {
+      opacity: 0, y: 20, duration: 0.3, ease: 'power2.in', stagger: 0.02,
       onComplete: () => {
-        cards.forEach((c) => c.classList.toggle('is-hidden', f !== '*' && c.dataset.cat !== f));
-        const shown = cards.filter((c) => !c.classList.contains('is-hidden'));
-        gsap.fromTo(shown, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08 });
+        const shown = layoutProjects();
+        gsap.fromTo(shown, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.8, ease: 'expo.out', stagger: 0.06, clearProps: 'transform,opacity' });
         ScrollTrigger.refresh();
       },
     });
@@ -694,8 +717,8 @@ $$('.filter').forEach((btn) =>
   };
 
   $$('.project').forEach((card) => {
-    card.addEventListener('click', () => open(+card.dataset.project));
-    card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(+card.dataset.project); } });
+    // the whole card opens the details, except the external "Visiter le site" link
+    card.addEventListener('click', (e) => { if (!e.target.closest('a[href]')) open(+card.dataset.project); });
   });
   $$('[data-close]', modal).forEach((b) => b.addEventListener('click', close));
   $('#modalPrev').addEventListener('click', () => step(-1));
