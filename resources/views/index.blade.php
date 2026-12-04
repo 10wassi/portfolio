@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link href="{{ asset('assets/vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
-  <link href="{{ asset('assets/css/portfolio.css') }}?v=8" rel="stylesheet">
+  <link href="{{ asset('assets/css/portfolio.css') }}?v=9" rel="stylesheet">
 
   <script>
     // Reveal animations are prepared only when JS runs; if the scripts fail to load, show everything.
@@ -463,6 +463,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-  <script type="module" src="{{ asset('assets/js/portfolio.js') }}?v=8"></script>
+  <script type="module" src="{{ asset('assets/js/portfolio.js') }}?v=9"></script>
 </body>
 </html>
