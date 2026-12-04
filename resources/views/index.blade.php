@@ -1,670 +1,417 @@
+@php
+  $p = config('portfolio.profile');
+  $socials = config('portfolio.socials');
+  $projects = collect(config('portfolio.projects'))->values()->map(function ($pr, $i) {
+      $pr['index'] = $i;
+      $pr['image'] = !empty($pr['image']) ? asset($pr['image']) : null;
+      $pr['gallery'] = collect($pr['gallery'] ?? [])->map(fn ($g) => asset($g))->all();
+      $pr['color'] = $pr['color'] ?? '#2f6bff';
+      return $pr;
+  });
+  $categories = $projects->pluck('category')->filter()->unique()->values();
+  $pad = fn ($n) => str_pad($n, 2, '0', STR_PAD_LEFT);
+@endphp
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>Wassila</title>
-  <meta name="description" content="">
-  <meta name="keywords" content="">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ $p['first_name'] }} {{ $p['last_name'] }} — {{ $p['role'] }}</title>
+  <meta name="description" content="{{ $p['intro'] }}">
+  <meta name="theme-color" content="#050507">
+  <meta property="og:title" content="{{ $p['first_name'] }} {{ $p['last_name'] }} — {{ $p['role'] }}">
+  <meta property="og:description" content="{{ $p['intro'] }}">
+  <meta property="og:image" content="{{ asset($p['photo']) }}">
 
-  <!-- Favicons -->
-  <link href="{{ url('assets/img/favicon.png')}}" rel="icon">
-  <link href="{{ url('assets/img/apple-touch-icon.png')}}" rel="apple-touch-icon">
+  <link href="{{ asset('assets/img/favicon.png') }}" rel="icon">
+  <link href="{{ asset('assets/img/apple-touch-icon.png') }}" rel="apple-touch-icon">
 
-  <!-- Fonts -->
-  <link href="https://fonts.googleapis.com" rel="preconnect">
-  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Raleway:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Mulish:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link href="{{ asset('assets/vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
+  <link href="{{ asset('assets/css/portfolio.css') }}?v=2" rel="stylesheet">
 
-  <!-- Vendor CSS Files -->
-  <link href="{{ url('assets/vendor/bootstrap/css/bootstrap.min.css')}}" rel="stylesheet">
-  <link href="{{ url('assets/vendor/bootstrap-icons/bootstrap-icons.css')}}" rel="stylesheet">
-  <link href="{{ url('assets/vendor/aos/aos.css')}}" rel="stylesheet">
-  <link href="{{ url('assets/vendor/glightbox/css/glightbox.min.css')}}" rel="stylesheet">
-  <link href="{{ url('assets/vendor/swiper/swiper-bundle.min.css')}}" rel="stylesheet">
-
-  <!-- Main CSS File -->
-  <link href="{{ url('assets/css/main.css')}}" rel="stylesheet">
-
-  
+  <script>
+    // Reveal animations are prepared only when JS runs; if the scripts fail to load, show everything.
+    document.documentElement.classList.add('js');
+    setTimeout(function () {
+      if (window.__ready) return;
+      document.documentElement.classList.remove('js');
+      document.body.classList.remove('is-loading');
+      var l = document.getElementById('loader'); if (l) l.remove();
+    }, 6000);
+  </script>
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
 </head>
 
-<body class="index-page">
+<body class="is-loading">
 
-  <header id="header" class="header d-flex align-items-center fixed-top">
-    <div class="container-fluid container-xl position-relative d-flex align-items-center">
+  {{-- ============ PRELOADER ============ --}}
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <span class="loader__name">{{ $p['first_name'] }}<em>.</em></span>
+      <span class="loader__count"><span id="loaderCount">0</span>%</span>
+    </div>
+    <div class="loader__bar"><span id="loaderBar"></span></div>
+  </div>
 
-      <a href="index.html" class="logo d-flex align-items-center me-auto">
-        <!-- Uncomment the line below if you also wish to use an image logo -->
-        <!-- <img src="assets/img/logo.webp" alt=""> -->
-        <h1 class="sitename">Wassilatou</h1>
-      </a>
+  {{-- ============ WEBGL ============ --}}
+  <canvas id="webgl" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
 
-      <nav id="navmenu" class="navmenu">
-        <ul>
-          <li><a href="#hero" class="active">Accueil</a></li>
-          <li><a href="#about">À propos</a></li>
-          <li><a href="#resume">Résumé</a></li>
-          <li><a href="#services">Services</a></li>
-          <li><a href="#contact">Contact</a></li>
-        </ul>
-        <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
-      </nav>
+  {{-- ============ CURSOR ============ --}}
+  <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor__label" id="cursorLabel"></span></div>
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
 
-      <a class="btn-getstarted" href="#contact">Commencer</a>
-
+  {{-- ============ NAV ============ --}}
+  <header class="nav" id="nav">
+    <a href="#top" class="nav__logo" data-magnetic>
+      <span class="nav__logo-mark">W<em>T</em></span>
+    </a>
+    <nav class="nav__links" aria-label="Navigation principale">
+      <a href="#about" data-hover>À propos</a>
+      <a href="#work" data-hover>Projets</a>
+      <a href="#services" data-hover>Services</a>
+      <a href="#journey" data-hover>Parcours</a>
+      <a href="#contact" data-hover>Contact</a>
+    </nav>
+    <div class="nav__right">
+      @if($p['available'])
+        <span class="status-pill"><span class="pulse"></span>Disponible</span>
+      @endif
+      <button class="nav__burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span></button>
     </div>
   </header>
 
-  <main class="main">
+  <div class="menu" id="menu" aria-hidden="true">
+    <nav>
+      <a href="#about"><small>01</small>À propos</a>
+      <a href="#work"><small>02</small>Projets</a>
+      <a href="#services"><small>03</small>Services</a>
+      <a href="#journey"><small>04</small>Parcours</a>
+      <a href="#contact"><small>05</small>Contact</a>
+    </nav>
+    <div class="menu__foot">
+      @foreach($socials as $s)<a href="{{ $s['url'] }}" target="_blank" rel="noopener">{{ $s['name'] }}</a>@endforeach
+    </div>
+  </div>
 
-    <!-- Hero Section -->
-    <section id="hero" class="hero section dark-background">
+  <main id="top">
 
-      <img src="{{ url('assets/img/profile/wa.png')}}" alt="" data-aos="fade-in">
+    {{-- ============ HERO ============ --}}
+    <section class="hero" id="hero" data-scene="0">
+      <div class="hero__photo">
+        <img src="{{ asset($p['photo_hero']) }}" alt="Portrait de {{ $p['first_name'] }} {{ $p['last_name'] }}">
+      </div>
 
-      <div class="container" data-aos="fade-up" data-aos-delay="100">
-        <div class="row justify-content-center">
-          <div class="col-lg-8 text-center">
-            <h2>Salut, Je suis Wassilatou TONGUI</h2>
-            <p>Je suis une <span class="typed" data-typed-items="Developpeuse, Designeuse, Freelanceuse"></span><span class="typed-cursor" aria-hidden="true"></span></p>
-            <div class="social-links">
-              <a href="{{ url('https://wa.me/22943527237') }}"><i class="bi bi-whatsapp"></i></a>
-              <a href="{{ url('https://web.facebook.com/wassilatou.tongui') }}"><i class="bi bi-facebook"></i></a>
-              <a href="{{ url('http://www.linkedin.com/in/wassilatou-tongui-999a92294') }}"><i class="bi bi-linkedin"></i></a>
-            </div>
+      <div class="hero__content">
+        <p class="eyebrow hero__eyebrow" data-reveal>
+          <span class="mono">// {{ $p['role'] }}</span>
+          <span class="dot-sep"></span>
+          <span class="mono">{{ $p['location'] }}</span>
+        </p>
+
+        <h1 class="hero__title" aria-label="{{ $p['first_name'] }} {{ $p['last_name'] }}">
+          <span class="line"><span class="split" data-split>{{ $p['first_name'] }}</span></span>
+          <span class="line line--outline"><span class="split" data-split>{{ \Illuminate\Support\Str::title($p['last_name']) }}</span><span class="hero__star">✦</span></span>
+        </h1>
+
+        <div class="hero__bottom">
+          <p class="hero__intro" data-reveal>
+            Je suis <span class="rotator" id="rotator" data-words='@json($p['roles'])'><span>{{ $p['roles'][0] }}</span></span><br>
+            {{ $p['intro'] }}
+          </p>
+          <div class="hero__ctas" data-reveal>
+            <a href="#work" class="btn btn--primary" data-magnetic><span>Voir mes projets</span><i class="bi bi-arrow-down-right"></i></a>
+            <a href="{{ asset($p['cv']) }}" class="btn btn--ghost" data-magnetic download><span>Télécharger le CV</span><i class="bi bi-download"></i></a>
           </div>
         </div>
       </div>
 
-    </section><!-- /Hero Section -->
+      <div class="hero__meta">
+        <span class="mono"><i class="bi bi-clock"></i> <span id="localTime">--:--</span> · Parakou</span>
+        <a href="#about" class="scroll-hint" aria-label="Défiler"><span class="mono">Scroll</span><span class="scroll-hint__line"></span></a>
+        <span class="mono">© {{ date('Y') }}</span>
+      </div>
+    </section>
 
-    <!-- About Section -->
-    <section id="about" class="about section">
-
-      <!-- Section Title -->
-      <div class="container section-title" data-aos="fade-up">
-        <span class="subtitle">À propos de moi</span>
-        <h2>À propos de moi</h2>
-       
-      </div><!-- End Section Title -->
-
-      <div class="container" data-aos="fade-up" data-aos-delay="100">
-
-        <div class="row gy-5">
-          <div class="col-lg-4" data-aos="zoom-in" data-aos-delay="150">
-            <div class="profile-card">
-              <div class="profile-header">
-                <div class="profile-avatar">
-                  <img src="assets/img/profile/wassi.jpg" class="img-fluid" alt="">
-                  <div class="status-indicator"></div>
-                </div>
-                <h3>Wassilatou TONGUI</h3>
-                <span class="role">Full Stack Developpeuse</span>
-              </div>
-
-              
-
-              <div class="profile-actions">
-                <a href="{{ url ('assets/img/CV_Wassilatou.pdf') }}" class="btn-primary"><i class="bi bi-download"></i> Télécharger CV</a>
-                <a href="{{ url('https://wa.me/22943527237') }}" class="btn-secondary"></i> Contact</a>
-              </div>
-
-              <div class="social-connect">
-                <a href="{{ url('http://www.linkedin.com/in/wassilatou-tongui-999a92294') }}"><i class="bi bi-linkedin"></i></a>
-                <a href="{{ url('https://github.com/10wassi') }}"><i class="bi bi-github"></i></a>
-                <a href="{{ url('https://wa.me/22943527237') }}"><i class="bi bi-whatsapp"></i></a>
-              </div>
-            </div>
+    {{-- ============ MARQUEE ============ --}}
+    <div class="marquee" aria-label="Technologies">
+      <div class="marquee__track" id="marquee">
+        @for($k = 0; $k < 2; $k++)
+          <div class="marquee__group" @if($k) aria-hidden="true" @endif>
+            @foreach(config('portfolio.stack') as $tech)
+              <span>{{ $tech }}</span><i>✦</i>
+            @endforeach
           </div>
+        @endfor
+      </div>
+    </div>
 
-          <div class="col-lg-8" data-aos="fade-left" data-aos-delay="200">
-            <div class="content-wrapper">
-              <div class="bio-section">
-                <div class="section-tag">À propos de moi</div>
-                <h2>Transformer les idées en réalité numérique</h2>
-                <p>Passionnée par le développement web et les systèmes informatiques, je transforme les idées en solutions numériques concrètes. Je conçois et développe des sites et applications performants, sécurisés et adaptés aux besoins des entreprises et des particuliers.</p>
-                <p> Toujours curieuse et motivée, je cherche à apprendre de nouvelles technologies et à relever des défis numériques.</p>
-              </div>
-
-              <div class="details-grid">
-                <div class="detail-item" data-aos="fade-up" data-aos-delay="250">
-                  <i class="bi bi-briefcase"></i>
-                  <div class="detail-content">
-                    <span>Experience</span>
-                    <strong>4+ Ans</strong>
-                  </div>
-                </div>
-
-                <div class="detail-item" data-aos="fade-up" data-aos-delay="300">
-                  <i class="bi bi-mortarboard"></i>
-                  <div class="detail-content">
-                    <span>Diplôme</span>
-                    <strong>Licence Professionnelle</strong>
-                  </div>
-                </div>
-
-                <div class="detail-item" data-aos="fade-up" data-aos-delay="350">
-                  <i class="bi bi-geo-alt"></i>
-                  <div class="detail-content">
-                    <span>Basé à</span>
-                    <strong>Parakou, Bénin</strong>
-                  </div>
-                </div>
-
-                <div class="detail-item" data-aos="fade-up" data-aos-delay="100">
-                  <i class="bi bi-envelope"></i>
-                  <div class="detail-content">
-                    <span>Email</span>
-                    <strong>wassilatongui10@gmail.com</strong>
-                  </div>
-                </div>
-
-                <div class="detail-item" data-aos="fade-up" data-aos-delay="150">
-                  <i class="bi bi-phone"></i>
-                  <div class="detail-content">
-                    <span>Tel</span>
-                    <strong>+229 43527237</strong>
-                  </div>
-                </div>
-
-                <div class="detail-item" data-aos="fade-up" data-aos-delay="200">
-                  <i class="bi bi-calendar-check"></i>
-                  <div class="detail-content">
-                    <span>Disponibilité</span>
-                    <strong>Disponible pour travailler</strong>
-                  </div>
-                </div>
-              </div>
-
-              <div class="skills-showcase" data-aos="fade-up" data-aos-delay="250">
-                <div class="section-tag">Compétences clés</div>
-                <h3>Maîtrises techniques</h3>
-
-                <div class="skills-list skills-animation">
-                  <div class="skill-item">
-                    <div class="skill-info">
-                      <span class="skill-name">HTML , CSS &amp;  Bootstrap</span>
-                      <span class="skill-percent">95%</span>
-                    </div>
-                    <div class="progress">
-                      <div class="progress-bar" role="progressbar" aria-valuenow="95" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
-                  </div>
-
-                  <div class="skill-item">
-                    <div class="skill-info">
-                      <span class="skill-name">Laravel  &amp; PHP</span>
-                      <span class="skill-percent">90%</span>
-                    </div>
-                    <div class="progress">
-                      <div class="progress-bar" role="progressbar" aria-valuenow="90" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
-                  </div>
-
-                  <div class="skill-item">
-                    <div class="skill-info">
-                      <span class="skill-name">WordPress</span>
-                      <span class="skill-percent">88%</span>
-                    </div>
-                    <div class="progress">
-                      <div class="progress-bar" role="progressbar" aria-valuenow="88" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
-                  </div>
-
-                  <div class="skill-item">
-                    <div class="skill-info">
-                      <span class="skill-name">MySQL</span>
-                      <span class="skill-percent">85%</span>
-                    </div>
-                    <div class="progress">
-                      <div class="progress-bar" role="progressbar" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
-                  </div>
-
-                  <div class="skill-item">
-                    <div class="skill-info">
-                      <span class="skill-name">Conception UI/UX (Figma)</span>
-                      <span class="skill-percent">80%</span>
-                    </div>
-                    <div class="progress">
-                      <div class="progress-bar" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
+    {{-- ============ ABOUT ============ --}}
+    <section class="section about" id="about" data-scene="1">
+      <div class="section__head">
+        <span class="section__index mono">(01)</span>
+        <h2 class="section__label mono">À propos</h2>
       </div>
 
-    </section><!-- /About Section -->
+      <p class="about__statement" data-words-reveal>{{ $p['statement'] }}</p>
 
-    <!-- Resume Section -->
-    <section id="resume" class="resume section">
+      <div class="about__grid">
+        <figure class="about__portrait" data-tilt>
+          <div class="about__portrait-inner">
+            <img src="{{ asset($p['photo']) }}" alt="{{ $p['first_name'] }} {{ $p['last_name'] }}" loading="lazy">
+            <figcaption>
+              <span class="mono">{{ $p['first_name'] }} {{ $p['last_name'] }}</span>
+              <span class="mono">{{ $p['location'] }}</span>
+            </figcaption>
+          </div>
+        </figure>
 
-      <!-- Section Title -->
-      <div class="container section-title" data-aos="fade-up">
-        <span class="subtitle">Résumé</span>
-        <h2>Résumé</h2>
-        <p>Développeuse web et mobile, spécialisée en systèmes informatiques, je crée des solutions numériques performantes et adaptées aux besoins des utilisateurs.</p>
-      </div><!-- End Section Title -->
-
-      <div class="container" data-aos="fade-up" data-aos-delay="100">
-
-        <div class="row gy-5">
-          <div class="col-lg-6">
-            <div class="experience-section">
-              <div class="section-header" data-aos="fade-right" data-aos-delay="200">
-                <div class="header-content">
-                  <span class="section-badge">Experience</span>
-                  <h2>Parcours professionnel</h2>
-                  <p>Passionnée par le développement web et les systèmes informatiques, je conçois des solutions numériques fiables et j’améliore continuellement mes compétences à travers la formation et les projets pratiques.</p>
-                </div>
+        <div class="about__side">
+          <div class="stats">
+            @foreach(config('portfolio.stats') as $stat)
+              <div class="stat" data-reveal>
+                <span class="stat__value"><span data-count="{{ $stat['value'] }}">0</span>{{ $stat['suffix'] }}</span>
+                <span class="stat__label">{{ $stat['label'] }}</span>
               </div>
-
-              <div class="experience-cards">
-                <div class="exp-card featured" data-aos="zoom-in" data-aos-delay="300">
-                  <div class="card-header">
-                    <div class="company-logo">
-                      <i class="bi bi-buildings"></i>
-                    </div>
-                    <div class="period-badge">Current</div>
-                  </div>
-                  <div class="card-body">
-                    <h3>Développeuse Frontend</h3>
-                    <p class="company-name">UDI-INNOVATE</p>
-                    <span class="duration">2024 - Present</span>
-                    <p class="description">Participation à la conception de la plate-forme Orienty.bj</p>
-                    <p class="description">Lauréate – Hackathon Celtis (Travail en équipe)</p>
-                    <div class="skills-tags">
-                      <span class="skill-tag">Leadership</span>
-                      <span class="skill-tag">Strategy</span>
-                      <span class="skill-tag">Innovation</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="exp-card" data-aos="zoom-in" data-aos-delay="350">
-                  <div class="card-header">
-                    <div class="company-logo">
-                      <i class="bi bi-laptop"></i>
-                    </div>
-                  </div>
-                  <div class="card-body">
-                    <h3>Stage professionnel en Développement Web</h3>
-                    <p class="company-name">Waxangari Labs</p>
-                    <span class="duration">Mars 2024 – Août 2024</span>
-                    <p class="description">Conception du site WSA.waxangarilabs.com (WordPress)</p>
-                    <p class="description">Collaboration sur plusieurs projets web</p>
-                  </div>
-                </div>
-
-                <div class="exp-card" data-aos="zoom-in" data-aos-delay="400">
-                  <div class="card-header">
-                    <div class="company-logo">
-                      <i class="bi bi-palette"></i>
-                    </div>
-                  </div>
-                  <div class="card-body">
-                    <h3>Chargée de communication</h3>
-                    <p class="company-name">Fondation des Jeunes Amazones pour le Développement (FJAD)</p>
-                    <span class="duration">Depuis Octobre 2024</span>
-                    <p class="description">Création de contenu.</p>
-                  </div>
-                </div>
-              </div>
+            @endforeach
+            <div class="stat" data-reveal>
+              <span class="stat__value"><span data-count="{{ $projects->count() }}">0</span></span>
+              <span class="stat__label">projets présentés</span>
             </div>
           </div>
 
-          <div class="col-lg-6">
-            <div class="education-section">
-              <div class="section-header" data-aos="fade-left" data-aos-delay="200">
-                <div class="header-content">
-                  <span class="section-badge">Education</span>
-                  <h2>Parcours académique</h2>
-                  <p>Mon parcours académique est axé sur les systèmes informatiques et le développement web, avec une solide formation en programmation, bases de données et conception de solutions numériques.</p>
-                </div>
+          <div class="skills">
+            @foreach(config('portfolio.skills') as $group)
+              <div class="skill-group" data-reveal>
+                <h3><i class="bi {{ $group['icon'] }}"></i> {{ $group['group'] }}</h3>
+                @foreach($group['items'] as $skill)
+                  <div class="skill">
+                    <div class="skill__top"><span>{{ $skill['name'] }}</span><span class="mono">{{ $skill['level'] }}%</span></div>
+                    <div class="skill__bar"><span style="--w: {{ $skill['level'] }}%"></span></div>
+                  </div>
+                @endforeach
               </div>
-
-              <div class="education-timeline" data-aos="fade-left" data-aos-delay="300">
-                <div class="timeline-track">
-                  <div class="timeline-item">
-                    <div class="timeline-marker">
-                      <i class="bi bi-mortarboard-fill"></i>
-                    </div>
-                    <div class="timeline-content">
-                      <div class="education-meta">
-                        <span class="year-range">2022-2025</span>
-                        <span class="degree-level">Licence professionnelle </span>
-                      </div>
-                      <h4>Systèmes Informatiques et Logiciels</h4>
-                      <p class="institution">HECM  Parakou</p>
-                      <p class="description">Formation axée sur le développement web et logiciel, la conception de systèmes informatiques, la gestion des bases de données et les bonnes pratiques de programmation.</p>
-                      <div class="achievement">
-                        <i class="bi bi-award"></i>
-                        <span>Mention : Très bien</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="timeline-item">
-                    <div class="timeline-marker">
-                      <i class="bi bi-book"></i>
-                    </div>
-                    <div class="timeline-content">
-                      <div class="education-meta">
-                        <span class="year-range">2020-2022</span>
-                        <span class="degree-level">Diplôme Technique</span>
-                      </div>
-                      <h4>Développement Web et Mobile</h4>
-                      <p class="institution">Lycée Technique et Professionnel de Tchaourou</p>
-                      <p class="description">Formation en développement web et mobile et apprentissage des bases de la programmation.</p>
-                    <div class="achievement">
-                        <i class="bi bi-award"></i>
-                        <span>Mention : Assez bien</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="timeline-item">
-                    <div class="timeline-marker">
-                      <i class="bi bi-patch-check-fill"></i>
-                    </div>
-                    <div class="timeline-content">
-                      <div class="education-meta">
-                        <span class="year-range">2023 - 2024</span>
-                        <span class="degree-level">Certifications</span>
-                      </div>
-                      <h4>Certifications professionnelles</h4>
-                      <div class="certifications-list">
-                        <div class="cert-item">
-                          <span class="cert-name">SQL Certification</span>
-                          <span class="cert-year">2023</span>
-                        </div>
-                        <div class="cert-item">
-                          <span class="cert-name">Certificat de formation – Mini-développeur d’application (CELTIIS)</span>
-                          <span class="cert-year">2024</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            @endforeach
           </div>
         </div>
+      </div>
+    </section>
 
+    {{-- ============ WORK ============ --}}
+    <section class="section work" id="work" data-scene="2">
+      <div class="section__head">
+        <span class="section__index mono">(02)</span>
+        <h2 class="section__label mono">Projets sélectionnés</h2>
       </div>
 
-    </section><!-- /Resume Section -->
-
-    <!-- Services Section -->
-    <section id="services" class="services section">
-
-      <!-- Section Title -->
-      <div class="container section-title" data-aos="fade-up">
-        <span class="subtitle">Services</span>
-        <h2>Services</h2>
-        <p>Je propose des solutions informatiques et logicielles adaptées aux besoins des entreprises et des particuliers, allant du développement d’applications web à la maintenance et à la sécurisation des systèmes.</p>
-      </div><!-- End Section Title -->
-
-      <div class="container" data-aos="fade-up" data-aos-delay="100">
-
-        <div class="row gy-3">
-          <div class="col-lg-4 col-md-6" data-aos="zoom-in" data-aos-delay="100">
-            <div class="service-item">
-              <div class="icon-wrapper">
-                <i class="bi bi-palette"></i>
-              </div>
-              <h4>Développement Web</h4>
-              <p>Je conçois des sites et applications web performants, adaptés aux besoins des entreprises et des particuliers.</p>
-             
-            </div>
-          </div>
-
-          <div class="col-lg-4 col-md-6" data-aos="zoom-in" data-aos-delay="200">
-            <div class="service-item featured">
-              <div class="featured-tag">Pro</div>
-              <div class="icon-wrapper">
-                <i class="bi bi-layout-text-window-reverse"></i>
-              </div>
-              <h4>Conception UI / UX</h4>
-              <p>Je crée des interfaces simples, intuitives et agréables pour offrir une bonne expérience utilisateur.</p>
-            </div>
-          </div>
-
-          <div class="col-lg-4 col-md-6" data-aos="zoom-in" data-aos-delay="300">
-            <div class="service-item">
-              <div class="icon-wrapper">
-                <i class="bi bi-code-slash"></i>
-              </div>
-              <h4>Intégration de bases de données</h4>
-              <p>Je mets en place des bases de données fiables pour stocker et gérer efficacement les informations.</p>
-              
-            </div>
-          </div>
-
-          <div class="col-lg-4 col-md-6" data-aos="zoom-in" data-aos-delay="400">
-            <div class="service-item">
-              <div class="icon-wrapper">
-                <i class="bi bi-phone"></i>
-              </div>
-              <h4>Maintenance & Support</h4>
-              <p>J’assure la maintenance, les mises à jour et le bon fonctionnement des applications web.</p>
-              
-            </div>
-          </div>
-
-          <div class="col-lg-4 col-md-6" data-aos="zoom-in" data-aos-delay="100">
-            <div class="service-item">
-              <div class="icon-wrapper">
-                <i class="bi bi-megaphone"></i>
-              </div>
-              <h4>Sécurité des applications</h4>
-              <p>Je sécurise les sites et applications contre les failles et protège les données des utilisateurs.</p>
-              
-            </div>
-          </div>
-
-          <div class="col-lg-4 col-md-6" data-aos="zoom-in" data-aos-delay="200">
-            <div class="service-item">
-              <div class="icon-wrapper">
-                <i class="bi bi-search"></i>
-              </div>
-              <h4>Déploiement & Hébergement</h4>
-              <p>Je mets en ligne les applications web et accompagne dans le choix d’un hébergement adapté.</p>
-             
-            </div>
-          </div>
-
-         
-
-          
+      <div class="work__top">
+        <h2 class="display" data-reveal>Des idées<br><em>devenues réelles.</em></h2>
+        <div class="filters" role="tablist" aria-label="Filtrer les projets">
+          <button class="filter is-active" data-filter="*" data-hover>Tous <sup>{{ $pad($projects->count()) }}</sup></button>
+          @foreach($categories as $cat)
+            <button class="filter" data-filter="{{ \Illuminate\Support\Str::slug($cat) }}" data-hover>{{ $cat }} <sup>{{ $pad($projects->where('category', $cat)->count()) }}</sup></button>
+          @endforeach
         </div>
-
-        
-
       </div>
 
-    </section><!-- /Services Section -->
-
-    <!-- Portfolio Section -->
-    <!-- /Portfolio Section -->
-
-    <!-- Contact Section -->
-    <section id="contact" class="contact section">
-
-      <!-- Section Title -->
-      <div class="container section-title" data-aos="fade-up">
-        <span class="subtitle">Contact</span>
-        <h2>Contact</h2>
-        <p>N’hésitez pas à me contacter, je vous répondrai rapidement et vous accompagnerai dans la réalisation de vos solutions web et digitales.</p>
-      </div><!-- End Section Title -->
-
-      <div class="container">
-
-        <div class="row gy-4">
-
-          <div class="col-lg-4">
-            <div class="info-item">
-              <div class="icon-wrapper">
-                <i class="bi bi-geo-alt"></i>
+      <div class="projects" id="projects">
+        @foreach($projects as $pr)
+          <article class="project" data-cat="{{ \Illuminate\Support\Str::slug($pr['category'] ?? '') }}" data-project="{{ $pr['index'] }}" style="--c: {{ $pr['color'] }}" data-cursor="Ouvrir" tabindex="0" role="button" aria-label="Voir le projet {{ $pr['title'] }}">
+            <div class="project__media">
+              @if($pr['image'])
+                <img src="{{ $pr['image'] }}" alt="{{ $pr['title'] }}" loading="lazy">
+              @else
+                <div class="project__cover" aria-hidden="true">
+                  <span class="project__cover-title">{{ $pr['title'] }}</span>
+                  <span class="project__cover-grid"></span>
+                  <span class="project__cover-orb"></span>
+                </div>
+              @endif
+            </div>
+            <div class="project__info">
+              <span class="project__num mono">{{ $pad($pr['index'] + 1) }}</span>
+              <div class="project__text">
+                <h3 class="project__title">{{ $pr['title'] }}</h3>
+                <p class="project__summary">{{ $pr['summary'] ?? '' }}</p>
               </div>
-              <div>
-                <h3>Adresse</h3>
-                <p>BENIN, Parakou</p>
+              <div class="project__meta mono">
+                <span>{{ $pr['category'] ?? '' }}</span>
+                <span>{{ $pr['year'] ?? '' }}</span>
               </div>
             </div>
+          </article>
+        @endforeach
+      </div>
+    </section>
 
-            <div class="info-item">
-              <div class="icon-wrapper">
-                <i class="bi bi-telephone"></i>
-              </div>
-              <div>
-                <h3>Appelez moi</h3>
-                <p>+229 0143527237</p>
-              </div>
-            </div>
-
-            <div class="info-item">
-              <div class="icon-wrapper">
-                <i class="bi bi-envelope"></i>
-              </div>
-              <div>
-                <h3>Email </h3>
-                <p>wassilatongui10@gmail.com</p>
-              </div>
-            </div>
-
-          </div>
-
-          <div class="col-lg-8" style="background-color: rgba(0, 0, 0, 0.29); padding: 30px; border-radius: 10px;">
-    <form action="{{ route('contact.send') }}" method="POST">
-        @csrf
-        <div class="row gy-4">
-
-            <div class="col-md-6">
-                <input type="text" name="name" class="form-control" placeholder="Votre nom" required>
-            </div>
-
-            <div class="col-md-6">
-                <input type="email" name="email" class="form-control" placeholder="Votre email" required>
-            </div>
-
-            <div class="col-md-12">
-                <input type="text" name="subject" class="form-control" placeholder="Sujet" required>
-            </div>
-
-            <div class="col-md-12">
-                <textarea name="message" class="form-control" rows="6" placeholder="Message" required></textarea>
-            </div>
-
-            <div class="col-md-12 text-center">
-                @if(session('success'))
-                    <div class="sent-message">{{ session('success') }}</div>
-                @endif
-
-                <button type="submit" class="btn btn-primary">Envoyer le message</button>
-            </div>
-
-        </div>
-    </form>
-</div>
-
-
-        </div>
-
+    {{-- ============ SERVICES ============ --}}
+    <section class="section services" id="services" data-scene="3">
+      <div class="section__head">
+        <span class="section__index mono">(03)</span>
+        <h2 class="section__label mono">Ce que je fais</h2>
       </div>
 
-    </section><!-- /Contact Section -->
+      <h2 class="display" data-reveal>Du pixel<br><em>au serveur.</em></h2>
 
+      <ul class="service-list">
+        @foreach(config('portfolio.services') as $i => $s)
+          <li class="service" data-reveal data-hover>
+            <span class="service__num mono">{{ $pad($i + 1) }}</span>
+            <h3 class="service__title">{{ $s['title'] }}</h3>
+            <p class="service__text">{{ $s['text'] }}</p>
+            <div class="service__tags">@foreach($s['tags'] as $t)<span>{{ $t }}</span>@endforeach</div>
+            <i class="bi bi-arrow-up-right service__arrow"></i>
+          </li>
+        @endforeach
+      </ul>
+    </section>
+
+    {{-- ============ JOURNEY ============ --}}
+    <section class="section journey" id="journey" data-scene="3">
+      <div class="section__head">
+        <span class="section__index mono">(04)</span>
+        <h2 class="section__label mono">Parcours</h2>
+      </div>
+
+      <div class="journey__grid">
+        <div class="journey__col">
+          <h3 class="journey__title"><i class="bi bi-briefcase"></i> Expérience</h3>
+          <div class="timeline-wrap">
+          <span class="timeline__line"><span class="timeline__progress"></span></span>
+          <ol class="timeline">
+            @foreach(config('portfolio.experiences') as $e)
+              <li class="timeline__item {{ !empty($e['current']) ? 'is-current' : '' }}" data-reveal>
+                <span class="timeline__dot"></span>
+                <span class="timeline__period mono">{{ $e['period'] }} @if(!empty($e['current']))<b>En cours</b>@endif</span>
+                <h4>{{ $e['title'] }}</h4>
+                <p class="timeline__org">{{ $e['company'] }}</p>
+                <ul>@foreach($e['points'] as $pt)<li>{{ $pt }}</li>@endforeach</ul>
+              </li>
+            @endforeach
+          </ol>
+          </div>
+        </div>
+        <div class="journey__col">
+          <h3 class="journey__title"><i class="bi bi-mortarboard"></i> Formation</h3>
+          <div class="timeline-wrap">
+          <span class="timeline__line"><span class="timeline__progress"></span></span>
+          <ol class="timeline">
+            @foreach(config('portfolio.education') as $e)
+              <li class="timeline__item" data-reveal>
+                <span class="timeline__dot"></span>
+                <span class="timeline__period mono">{{ $e['period'] }}</span>
+                <h4>{{ $e['title'] }}</h4>
+                <p class="timeline__org">{{ $e['school'] }}</p>
+                @if($e['note'])<p class="timeline__note"><i class="bi bi-award"></i> {{ $e['note'] }}</p>@endif
+              </li>
+            @endforeach
+          </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {{-- ============ CONTACT ============ --}}
+    <section class="section contact" id="contact" data-scene="4">
+      <div class="section__head">
+        <span class="section__index mono">(05)</span>
+        <h2 class="section__label mono">Contact</h2>
+      </div>
+
+      <h2 class="contact__big">
+        <span class="line"><span class="split" data-split>Travaillons</span></span>
+        <span class="line"><span class="split" data-split>ensemble</span><a href="mailto:{{ $p['email'] }}" class="contact__circle" data-magnetic data-cursor="Écrire"><i class="bi bi-arrow-up-right"></i></a></span>
+      </h2>
+
+      <div class="contact__grid">
+        <div class="contact__info">
+          <a class="contact__link" href="mailto:{{ $p['email'] }}" data-hover><span class="mono">Email</span>{{ $p['email'] }}</a>
+          <a class="contact__link" href="tel:{{ $p['phone_raw'] }}" data-hover><span class="mono">Téléphone</span>{{ $p['phone'] }}</a>
+          <div class="contact__link"><span class="mono">Localisation</span>{{ $p['location'] }}</div>
+          <div class="contact__socials">
+            @foreach($socials as $s)
+              <a href="{{ $s['url'] }}" target="_blank" rel="noopener" aria-label="{{ $s['name'] }}" data-magnetic><i class="bi {{ $s['icon'] }}"></i></a>
+            @endforeach
+          </div>
+        </div>
+
+        <form class="form" action="{{ route('contact.send') }}" method="POST" id="contactForm">
+          @csrf
+          @if(session('success'))
+            <div class="form__alert form__alert--ok"><i class="bi bi-check2-circle"></i> {{ session('success') }}</div>
+          @endif
+          @if($errors->any())
+            <div class="form__alert form__alert--err"><i class="bi bi-exclamation-circle"></i> {{ $errors->first() }}</div>
+          @endif
+          <div class="form__row">
+            <label class="field">
+              <input type="text" name="name" value="{{ old('name') }}" placeholder=" " required>
+              <span>Votre nom</span>
+            </label>
+            <label class="field">
+              <input type="email" name="email" value="{{ old('email') }}" placeholder=" " required>
+              <span>Votre email</span>
+            </label>
+          </div>
+          <label class="field">
+            <input type="text" name="subject" value="{{ old('subject') }}" placeholder=" " required>
+            <span>Sujet</span>
+          </label>
+          <label class="field">
+            <textarea name="message" rows="5" placeholder=" " required>{{ old('message') }}</textarea>
+            <span>Parlez-moi de votre projet</span>
+          </label>
+          <button type="submit" class="btn btn--primary btn--full" data-magnetic><span>Envoyer le message</span><i class="bi bi-send"></i></button>
+        </form>
+      </div>
+    </section>
   </main>
 
-  <footer id="footer" class="footer">
-
-    <div class="container footer-top">
-      <div class="row gy-4">
-        <div class="col-lg-5 col-md-12 footer-about">
-          <a href="index.html" class="logo d-flex align-items-center">
-            <span class="sitename">Wassilatou</span>
-          </a>
-          <p>Je transforme les idées en applications et sites web fonctionnels et performants, en alliant créativité et maîtrise technique.</p>
-          <div class="social-links d-flex mt-4">
-            <a href="{{ url('https://wa.me/22943527237') }}"><i class="bi bi-whatsapp"></i></a>
-            <a href="{{ url('https://web.facebook.com/wassilatou.tongui') }}"><i class="bi bi-facebook"></i></a>
-            <a href="{{ url('http://www.linkedin.com/in/wassilatou-tongui-999a92294') }}"><i class="bi bi-linkedin"></i></a>
-          </div>
-        </div>
-
-        <div class="col-lg-2 col-6 footer-links">
-          <h4>Liens utiles</h4>
-          <ul>
-            <li><a href="#">Accueil</a></li>
-            <li><a href="#">À propos de moi</a></li>
-            <li><a href="#">Services</a></li>
-            <li><a href="#">Contacts</a></li>
-            
-          </ul>
-        </div>
-
-        <div class="col-lg-2 col-6 footer-links">
-          <h4>Mes Services</h4>
-          <ul>
-            <li><a href="#">Développement Web</a></li>
-            <li><a href="#">Conception UI / UX</a></li>
-            <li><a href="#">Intégration de bases de données</a></li>
-            <li><a href="#">Maintenance & Support</a></li>
-            <li><a href="#">Déploiement & Hébergement</a></li>
-          </ul>
-        </div>
-
-        <div class="col-lg-3 col-md-12 footer-contact text-center text-md-start">
-          <h4>Contactez moi</h4>
-          <p>BENIN, Parakou</p>
-          <p>0143527237</p>
-          <p class="mt-4"><strong>Tel:</strong> <span>+229 43527237</span></p>
-          <p><strong>Email:</strong> <span>wassilatongui10@gmail.com</span></p>
-        </div>
-
-      </div>
+  {{-- ============ FOOTER ============ --}}
+  <footer class="footer">
+    <div class="footer__name" aria-hidden="true">{{ $p['first_name'] }}</div>
+    <div class="footer__bar">
+      <span class="mono">© {{ date('Y') }} {{ $p['first_name'] }} {{ $p['last_name'] }}</span>
+      <span class="mono">Conçu & codé avec Laravel · Three.js · GSAP</span>
+      <a href="#top" class="mono" data-hover>Retour en haut ↑</a>
     </div>
-
-    <div class="container copyright text-center mt-4">
-      <p>© <span>Copyright</span> <strong class="px-1 sitename">portofolio</strong> <span>Tous droits réservés</span></p>
-      <div class="credits">
-        <!-- All the links in the footer should remain intact. -->
-        <!-- You can delete the links only if you've purchased the pro version. -->
-        <!-- Licensing information: https://bootstrapmade.com/license/ -->
-        <!-- Purchase the pro version with working PHP/AJAX contact form: [buy-url] -->
-        Conçu par <a href="https://bootstrapmade.com/">Wassila</a>
-      </div>
-    </div>
-
   </footer>
 
-  <!-- Scroll Top -->
-  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+  {{-- ============ PROJECT MODAL ============ --}}
+  <div class="modal" id="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel" data-lenis-prevent>
+      <button class="modal__close" data-close aria-label="Fermer" data-magnetic><i class="bi bi-x-lg"></i></button>
+      <div class="modal__media" id="modalMedia"></div>
+      <div class="modal__body">
+        <div class="modal__meta mono" id="modalMeta"></div>
+        <h3 class="modal__title" id="modalTitle"></h3>
+        <p class="modal__desc" id="modalDesc"></p>
+        <div class="modal__cols">
+          <div><h4 class="mono">Rôle</h4><p id="modalRole"></p></div>
+          <div><h4 class="mono">Client</h4><p id="modalClient"></p></div>
+          <div><h4 class="mono">Stack</h4><div class="chips" id="modalStack"></div></div>
+        </div>
+        <ul class="modal__highlights" id="modalHighlights"></ul>
+        <div class="modal__gallery" id="modalGallery"></div>
+        <div class="modal__links" id="modalLinks"></div>
+        <div class="modal__nav">
+          <button class="mono" id="modalPrev" data-hover>← Précédent</button>
+          <button class="mono" id="modalNext" data-hover>Suivant →</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
-  <!-- Preloader -->
-  <div id="preloader"></div>
-
-  <!-- Vendor JS Files -->
-  <script src="{{ url('assets/vendor/bootstrap/js/bootstrap.bundle.min.js')}}"></script>
-  <script src="{{ url('assets/vendor/php-email-form/validate.js')}}"></script>
-  <script src="{{ url('assets/vendor/aos/aos.js')}}"></script>
-  <script src="{{ url('assets/vendor/typed.js/typed.umd.js')}}"></script>
-  <script src="{{ url('assets/vendor/waypoints/noframework.waypoints.js')}}"></script>
-  <script src="{{ url('assets/vendor/glightbox/js/glightbox.min.js')}}"></script>
-  <script src="{{ url('assets/vendor/imagesloaded/imagesloaded.pkgd.min.js')}}"></script>
-  <script src="{{ url('assets/vendor/isotope-layout/isotope.pkgd.min.js')}}"></script>
-  <script src="{{ url('assets/vendor/swiper/swiper-bundle.min.js')}}"></script>
-
-  <!-- Main JS File -->
-  <script src="{{ url('assets/js/main.js ')}}"></script>
-
+  <script>window.PROJECTS = @json($projects);</script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script type="module" src="{{ asset('assets/js/portfolio.js') }}?v=2"></script>
 </body>
-
 </html>

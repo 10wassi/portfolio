@@ -16,18 +16,27 @@ class ContactController extends Controller
             'message' => 'required|string',
         ]);
 
-        // Envoi du mail en HTML
-        Mail::html(
-            "<p><strong>Nom :</strong> {$request->name}</p>
-             <p><strong>Email :</strong> {$request->email}</p>
-             <p><strong>Sujet :</strong> {$request->subject}</p>
-             <p><strong>Message :</strong> {$request->message}</p>",
-            function ($mail) use ($request) {
-                $mail->to('wassilatongui10@gmail.com')
-                     ->subject($request->subject)
-                     ->from($request->email, $request->name);
-            }
-        );
+        $e = fn ($v) => nl2br(e($v));
+
+        try {
+            // Envoi du mail en HTML (contenu échappé)
+            Mail::html(
+                "<p><strong>Nom :</strong> {$e($request->name)}</p>
+                 <p><strong>Email :</strong> {$e($request->email)}</p>
+                 <p><strong>Sujet :</strong> {$e($request->subject)}</p>
+                 <p><strong>Message :</strong><br>{$e($request->message)}</p>",
+                function ($mail) use ($request) {
+                    $mail->to(config('portfolio.profile.email'))
+                         ->subject('[Portfolio] ' . $request->subject)
+                         ->replyTo($request->email, $request->name);
+                }
+            );
+        } catch (\Throwable $ex) {
+            report($ex);
+            return back()->withInput()->withErrors([
+                'mail' => "Le message n'a pas pu être envoyé. Écrivez-moi directement à " . config('portfolio.profile.email'),
+            ]);
+        }
 
         return back()->with('success', 'Votre message a été envoyé avec succès !');
     }
