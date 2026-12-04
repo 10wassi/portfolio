@@ -51,12 +51,14 @@ return [
     ],
 
     // Défile dans le bandeau animé
-    'stack' => ['Laravel', 'PHP', 'JavaScript', 'Three.js', 'GSAP', 'HTML5', 'CSS3', 'Bootstrap', 'WordPress', 'MySQL', 'Figma', 'Git'],
+    'stack' => ['React', 'Laravel', 'PHP', 'JavaScript', 'Three.js', 'GSAP', 'HTML5', 'CSS3', 'Bootstrap', 'WordPress', 'MySQL', 'Figma', 'Git'],
 
     'skills' => [
         ['group' => 'Front-end', 'icon' => 'bi-window-stack', 'items' => [
-            ['name' => 'HTML, CSS & Bootstrap', 'level' => 95],
-            ['name' => 'JavaScript & animations', 'level' => 80],
+            ['name' => 'HTML & CSS', 'level' => 100],
+            ['name' => 'React', 'level' => 95],
+            ['name' => 'JavaScript', 'level' => 90],
+            ['name' => 'Bootstrap', 'level' => 95],
         ]],
         ['group' => 'Back-end', 'icon' => 'bi-hdd-stack', 'items' => [
             ['name' => 'Laravel & PHP', 'level' => 90],

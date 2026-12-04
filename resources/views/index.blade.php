@@ -28,9 +28,9 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link href="{{ asset('assets/vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
-  <link href="{{ asset('assets/css/portfolio.css') }}?v=2" rel="stylesheet">
+  <link href="{{ asset('assets/css/portfolio.css') }}?v=4" rel="stylesheet">
 
   <script>
     // Reveal animations are prepared only when JS runs; if the scripts fail to load, show everything.
@@ -137,19 +137,6 @@
         <span class="mono">© {{ date('Y') }}</span>
       </div>
     </section>
-
-    {{-- ============ MARQUEE ============ --}}
-    <div class="marquee" aria-label="Technologies">
-      <div class="marquee__track" id="marquee">
-        @for($k = 0; $k < 2; $k++)
-          <div class="marquee__group" @if($k) aria-hidden="true" @endif>
-            @foreach(config('portfolio.stack') as $tech)
-              <span>{{ $tech }}</span><i>✦</i>
-            @endforeach
-          </div>
-        @endfor
-      </div>
-    </div>
 
     {{-- ============ ABOUT ============ --}}
     <section class="section about" id="about" data-scene="1">
@@ -412,6 +399,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-  <script type="module" src="{{ asset('assets/js/portfolio.js') }}?v=2"></script>
+  <script type="module" src="{{ asset('assets/js/portfolio.js') }}?v=4"></script>
 </body>
 </html>
