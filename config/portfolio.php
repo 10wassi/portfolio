@@ -138,6 +138,28 @@ return [
 
     /*
     |----------------------------------------------------------------------
+    | DISTINCTIONS — hackathons, prix, concours (section à part des projets)
+    |----------------------------------------------------------------------
+    | 'photos' : 1 ou 2 images dans public/assets/img/awards/ , avec une légende.
+    */
+    'awards' => [
+        [
+            'title'       => 'Lauréate du Hackathon Celtiis',
+            'event'       => 'Hackathon Celtiis',
+            'organizer'   => 'Celtiis Bénin',
+            'year'        => '2024',
+            'rank'        => 'Équipe lauréate',
+            'description' => 'Avec mon équipe, nous avons imaginé et prototypé une solution numérique en un temps limité, puis l’avons présentée au jury. Notre projet a été désigné lauréat du hackathon.',
+            'tags'        => ['Travail en équipe', 'Prototypage rapide', 'Pitch devant jury'],
+            'photos'      => [
+                ['src' => 'assets/img/awards/hackathon-celtiis-ceremonie.webp', 'caption' => 'Remise des prix'],
+                ['src' => 'assets/img/awards/hackathon-celtiis-equipe.webp', 'caption' => 'L’équipe lauréate'],
+            ],
+        ],
+    ],
+
+    /*
+    |----------------------------------------------------------------------
     | PROJETS — modèle d'un projet (tous les champs sauf 'title' sont optionnels)
     |----------------------------------------------------------------------
     |  'title'       => 'Nom du projet',
@@ -203,22 +225,6 @@ return [
             'url'         => 'https://wsa.waxangarilabs.org',
             'github'      => null,
             'color'       => '#ff7a3d',
-        ],
-        [
-            'title'       => 'Hackathon Celtiis',
-            'category'    => 'Web',
-            'year'        => '2024',
-            'role'        => 'Développeuse — équipe lauréate',
-            'client'      => 'Celtiis Bénin',
-            'summary'     => 'Solution numérique imaginée et prototypée en équipe — projet lauréat du hackathon.',
-            'description' => 'Projet développé en équipe dans le cadre du Hackathon Celtiis, récompensé par la victoire. (Décris l’idée, ton rôle et la stack utilisée.)',
-            'highlights'  => ['Lauréate du hackathon', 'Prototype livré en temps limité'],
-            'stack'       => ['Laravel', 'MySQL'],
-            'image'       => null,
-            'gallery'     => [],
-            'url'         => null,
-            'github'      => null,
-            'color'       => '#a855f7',
         ],
         [
             'title'       => 'Portfolio 3D',

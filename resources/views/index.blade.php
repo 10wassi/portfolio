@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link href="{{ asset('assets/vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
-  <link href="{{ asset('assets/css/portfolio.css') }}?v=7" rel="stylesheet">
+  <link href="{{ asset('assets/css/portfolio.css') }}?v=8" rel="stylesheet">
 
   <script>
     // Reveal animations are prepared only when JS runs; if the scripts fail to load, show everything.
@@ -74,6 +74,7 @@
     <nav class="nav__links" aria-label="Navigation principale">
       <a href="#about" data-hover>À propos</a>
       <a href="#work" data-hover>Projets</a>
+      <a href="#awards" data-hover>Distinctions</a>
       <a href="#services" data-hover>Services</a>
       <a href="#journey" data-hover>Parcours</a>
       <a href="#contact" data-hover>Contact</a>
@@ -90,9 +91,10 @@
     <nav>
       <a href="#about"><small>01</small>À propos</a>
       <a href="#work"><small>02</small>Projets</a>
-      <a href="#services"><small>03</small>Services</a>
-      <a href="#journey"><small>04</small>Parcours</a>
-      <a href="#contact"><small>05</small>Contact</a>
+      <a href="#awards"><small>03</small>Distinctions</a>
+      <a href="#services"><small>04</small>Services</a>
+      <a href="#journey"><small>05</small>Parcours</a>
+      <a href="#contact"><small>06</small>Contact</a>
     </nav>
     <div class="menu__foot">
       @foreach($socials as $s)<a href="{{ $s['url'] }}" target="_blank" rel="noopener">{{ $s['name'] }}</a>@endforeach
@@ -254,10 +256,45 @@
       </div>
     </section>
 
+    {{-- ============ AWARDS ============ --}}
+    @if(count(config('portfolio.awards', [])))
+    <section class="section awards" id="awards" data-scene="2">
+      <div class="section__head">
+        <span class="section__index mono">(03)</span>
+        <h2 class="section__label mono">Distinctions</h2>
+      </div>
+
+      @foreach(config('portfolio.awards') as $a)
+        <article class="award">
+          <span class="award__year" aria-hidden="true">{{ $a['year'] }}</span>
+
+          <div class="award__text">
+            <span class="award__badge" data-reveal><i class="bi bi-trophy-fill"></i>{{ $a['rank'] }}</span>
+            <p class="award__meta mono" data-reveal>{{ $a['event'] }} <span>·</span> {{ $a['organizer'] }} <span>·</span> {{ $a['year'] }}</p>
+            <h3 class="award__title" data-reveal>{{ $a['title'] }}</h3>
+            <p class="award__desc" data-reveal>{{ $a['description'] }}</p>
+            @if(!empty($a['tags']))
+              <div class="award__tags" data-reveal>@foreach($a['tags'] as $t)<span>{{ $t }}</span>@endforeach</div>
+            @endif
+          </div>
+
+          <div class="award__photos">
+            @foreach($a['photos'] as $ph)
+              <figure class="award__photo" data-lightbox="{{ asset($ph['src']) }}" data-caption="{{ $ph['caption'] }}" data-cursor="Agrandir" tabindex="0" role="button" aria-label="Agrandir la photo : {{ $ph['caption'] }}">
+                <img src="{{ asset($ph['src']) }}" alt="{{ $a['event'] }} — {{ $ph['caption'] }}" loading="lazy">
+                <figcaption class="mono">{{ $ph['caption'] }}</figcaption>
+              </figure>
+            @endforeach
+          </div>
+        </article>
+      @endforeach
+    </section>
+    @endif
+
     {{-- ============ SERVICES ============ --}}
     <section class="section services" id="services" data-scene="3">
       <div class="section__head">
-        <span class="section__index mono">(03)</span>
+        <span class="section__index mono">(04)</span>
         <h2 class="section__label mono">Ce que je fais</h2>
       </div>
 
@@ -279,7 +316,7 @@
     {{-- ============ JOURNEY ============ --}}
     <section class="section journey" id="journey" data-scene="3">
       <div class="section__head">
-        <span class="section__index mono">(04)</span>
+        <span class="section__index mono">(05)</span>
         <h2 class="section__label mono">Parcours</h2>
       </div>
 
@@ -324,7 +361,7 @@
     {{-- ============ CONTACT ============ --}}
     <section class="section contact" id="contact" data-scene="4">
       <div class="section__head">
-        <span class="section__index mono">(05)</span>
+        <span class="section__index mono">(06)</span>
         <h2 class="section__label mono">Contact</h2>
       </div>
 
@@ -387,6 +424,15 @@
     </div>
   </footer>
 
+  {{-- ============ LIGHTBOX (photos des distinctions) ============ --}}
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Photo agrandie">
+    <button class="lightbox__close" data-lb-close aria-label="Fermer"><i class="bi bi-x-lg"></i></button>
+    <figure class="lightbox__figure">
+      <img id="lightboxImg" alt="">
+      <figcaption class="mono" id="lightboxCaption"></figcaption>
+    </figure>
+  </div>
+
   {{-- ============ PROJECT MODAL ============ --}}
   <div class="modal" id="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal__backdrop" data-close></div>
@@ -417,6 +463,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-  <script type="module" src="{{ asset('assets/js/portfolio.js') }}?v=7"></script>
+  <script type="module" src="{{ asset('assets/js/portfolio.js') }}?v=8"></script>
 </body>
 </html>

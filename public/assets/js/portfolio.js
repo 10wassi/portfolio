@@ -639,6 +639,48 @@ $$('.filter').forEach((btn) =>
 );
 
 /* ------------------------------------------------------------------ */
+/* Awards: polaroid entrance + lightbox                                */
+/* ------------------------------------------------------------------ */
+(() => {
+  $$('.award__photos').forEach((wrap) => {
+    gsap.from($$('.award__photo', wrap), {
+      y: 80, opacity: 0, rotation: (i) => (i ? -8 : 8), duration: 1.4, ease: 'expo.out', stagger: 0.15,
+      clearProps: 'transform,opacity',
+      scrollTrigger: { trigger: wrap, start: 'top 85%' },
+    });
+  });
+
+  const lb = $('#lightbox');
+  if (!lb) return;
+  const img = $('#lightboxImg'), cap = $('#lightboxCaption');
+  let lastFocus = null;
+  const open = (fig) => {
+    lastFocus = fig;
+    img.src = fig.dataset.lightbox;
+    img.alt = fig.dataset.caption || '';
+    cap.textContent = fig.dataset.caption || '';
+    lb.classList.add('is-open');
+    lb.setAttribute('aria-hidden', 'false');
+    lenis?.stop();
+    $('[data-lb-close]', lb).focus();
+  };
+  const close = () => {
+    if (!lb.classList.contains('is-open')) return;
+    lb.classList.remove('is-open');
+    lb.setAttribute('aria-hidden', 'true');
+    lenis?.start();
+    lastFocus?.focus?.({ preventScroll: true });
+  };
+  $$('[data-lightbox]').forEach((fig) => {
+    fig.addEventListener('click', () => open(fig));
+    fig.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(fig); } });
+  });
+  // click anywhere outside the photo closes it
+  lb.addEventListener('click', (e) => { if (e.target !== img) close(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+})();
+
+/* ------------------------------------------------------------------ */
 /* Project modal                                                       */
 /* ------------------------------------------------------------------ */
 (() => {
