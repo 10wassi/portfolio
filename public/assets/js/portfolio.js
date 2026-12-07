@@ -780,4 +780,18 @@ if ($('.form__alert')) {
   window.__afterBoot = () => scrollTo('#contact');
 }
 
+/* Static version (GitHub Pages): no server to send the mail, so the form
+   opens the visitor's mail app with the message already filled in. */
+(() => {
+  const form = $('#contactForm');
+  const mail = document.querySelector('a[href^="mailto:"]')?.getAttribute('href').slice(7).split('?')[0];
+  if (!form || !mail || !document.documentElement.hasAttribute('data-static')) return;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = new FormData(form);
+    const body = `${d.get('message')}\n\n— ${d.get('name')} (${d.get('email')})`;
+    location.href = `mailto:${mail}?subject=${encodeURIComponent(d.get('subject'))}&body=${encodeURIComponent(body)}`;
+  });
+})();
+
 boot().then(() => setTimeout(() => window.__afterBoot?.(), 1800));

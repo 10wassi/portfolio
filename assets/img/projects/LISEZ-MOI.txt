@@ -1,0 +1,6 @@
+Place ici les captures de tes projets (jpg, png ou webp).
+Format conseillé : 1600x1200 (4:3) ou 1920x1080 (16:9), moins de 400 Ko.
+
+Puis dans config/portfolio.php, pour le projet concerné :
+  'image'   => 'assets/img/projects/mon-projet.jpg',
+  'gallery' => ['assets/img/projects/mon-projet-2.jpg', 'assets/img/projects/mon-projet-3.jpg'],
