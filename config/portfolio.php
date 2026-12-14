@@ -195,22 +195,6 @@ return [
             'color'       => '#d4a373',
         ],
         [
-            'title'       => 'Orienty.bj',
-            'category'    => 'Web',
-            'year'        => '2024',
-            'role'        => 'Développeuse Frontend',
-            'client'      => 'UDI-INNOVATE',
-            'summary'     => 'Plateforme d’orientation scolaire et professionnelle pour les jeunes au Bénin.',
-            'description' => 'Participation à la conception et au développement de l’interface de la plateforme Orienty.bj au sein de l’équipe UDI-INNOVATE. (Décris ici le problème résolu, ta contribution et le résultat.)',
-            'highlights'  => ['Intégration d’interfaces responsives', 'Travail en équipe produit'],
-            'stack'       => ['HTML', 'CSS', 'JavaScript'],
-            'image'       => null,
-            'gallery'     => [],
-            'url'         => null, // orienty.bj n'est pas en ligne : mets la bonne adresse ici
-            'github'      => null,
-            'color'       => '#2f6bff',
-        ],
-        [
             'title'       => 'WSA — Waxangari Labs',
             'category'    => 'WordPress',
             'year'        => '2024',
